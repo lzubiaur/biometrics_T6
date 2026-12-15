@@ -3,7 +3,7 @@ Evaluate the system on the whole MMU database (no training: every parameter is f
 
     python evaluate.py <MMU-Iris-Database folder> [--out output] [--overlays]
 
-- Every image is processed once (steps 2-4).
+- Every image is processed once (steps 1-3).
 - Genuine pairs : two images of the same eye (same person, same side), all pairs.
 - Impostor pairs: first image of an eye vs first image of every other eye
                   (the left and right eyes of one person count as different eyes).
@@ -44,7 +44,7 @@ def main():
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
-    # 1. Steps 2-4 for every image
+    # 1. Steps 1-3 for every image
     items = load_database(args.database)
     print(f"{len(items)} images, {len({e for e, _ in items})} eyes")
     data = []
@@ -64,7 +64,7 @@ def main():
         firsts.setdefault(eye, k)                      # first image of each eye
     impostor = list(itertools.combinations(firsts.values(), 2))
 
-    # 3. Compare (step 5)
+    # 3. Compare (step 4)
     rows = []
     for label, pairs in (("genuine", genuine), ("impostor", impostor)):
         for i, j in pairs:

@@ -35,7 +35,7 @@ We use the MMU Iris Database [4] from Multimedia University. It contains 450 gre
 
 *Figure 1. Sample images of the MMU database (e.g. `1/left/aeval1.bmp`, `40/right/tonghlr1.bmp`).* [[TODO figure]]
 
-The code is written in Python 3 with NumPy, OpenCV and Matplotlib and runs on a CPU. The environment is given in `environment.yml`.
+The code is written in Python 3 with NumPy, OpenCV and Matplotlib and runs on a CPU. The environment is given in `environment.yml`, and `run.sh` creates it and runs the whole project.
 
 ## 2. System overview
 
@@ -59,7 +59,7 @@ The parameters are fixed values, chosen once for the MMU images:
 
 ## 3. Functions
 
-### 3.1 Iris localisation – `find_iris` (step 2)
+### 3.1 Iris localisation – `find_iris` (step 1)
 
 **Input:** grey image. **Output:** centre (cx, cy), pupil radius rp (the minimum iris radius) and limbic radius rs (the maximum iris radius).
 
@@ -96,7 +96,7 @@ for R in IRIS_RADII:
     val  = smooth[ring].mean() - smooth[out].mean()    # keep R with minimum val
 ```
 
-### 3.2 Unwrapping – `unwrap_iris` (step 3)
+### 3.2 Unwrapping – `unwrap_iris` (step 2)
 
 **Input:** image, cx, cy, rp, rs. **Output:** N×M unwrapped iris and a mask of valid pixels.
 
@@ -104,7 +104,7 @@ Slide p25 maps each image pixel (x, y) to the rectangle (x′, y′). As slide p
 
 α = 2π·x′/M − π  r = rp + (rs − rp)·y′/(N − 1)  x = r·sin α + cx  y = r·cos α + cy
 
-The grey level is then read with bilinear interpolation (`cv2.remap`, the whole image in one call). Row 0 is the pupil border and row N−1 is the limbic border. Normalising the radius between rp and rs compensates for pupil dilation and scale. We divide by M instead of the slide's M − 1. With M − 1, the first and last columns would both be the angle ±π (the same pixels twice). With M, one column is exactly 360/M degrees, which the rotation search in step 5 needs.
+The grey level is then read with bilinear interpolation (`cv2.remap`, the whole image in one call). Row 0 is the pupil border and row N−1 is the limbic border. Normalising the radius between rp and rs compensates for pupil dilation and scale. We divide by M instead of the slide's M − 1. With M − 1, the first and last columns would both be the angle ±π (the same pixels twice). With M, one column is exactly 360/M degrees, which the rotation search in step 4 needs.
 
 Not all pixels of the rectangle are real iris. The valid-pixel mask removes:
 - the top 90° sector (|α| > 135°), which is usually covered by the upper eyelid;
@@ -122,7 +122,7 @@ unwrapped = cv2.remap(img, map_x, map_y, cv2.INTER_LINEAR)
 valid = (np.abs(alpha) < 3 * np.pi / 4) & inside_image & (unwrapped < 240)
 ```
 
-### 3.3 Iris code – `iris_code` (step 4)
+### 3.3 Iris code – `iris_code` (step 3)
 
 **Input:** unwrapped image and its mask. **Output:** 2N×M binary code and its mask.
 
@@ -154,7 +154,7 @@ The exercise allows any coding method, for instance a simple binarisation of the
 
 *Figure 2. One image through the pipeline: detected iris, unwrapped image, iris code (`output/comparison.png`).* [[TODO figure]]
 
-### 3.4 Code comparison – `compare_codes` (step 5)
+### 3.4 Code comparison – `compare_codes` (step 4)
 
 **Input:** two codes and their masks. **Output:** distance and rotation angle.
 
@@ -177,9 +177,9 @@ for c in range(-max_shift, max_shift + 1):
 return best_hd, best_c * 360.0 / M
 ```
 
-### 3.5 General function – `compare_iris` (step 6)
+### 3.5 General function – `compare_iris` (step 5)
 
-`compare_iris(path1, path2)` runs steps 2–4 on each image (`process`), compares the two codes, and returns a dictionary with the distance, the angle, both centres, both radius pairs (rp, rs) and both images with the iris highlighted (pupil border in green, limbic border in red, centre marked with a cross). `main.py` calls it from the command line, prints the results and saves the figures.
+`compare_iris(path1, path2)` runs steps 1–3 on each image (`process`), compares the two codes, and returns a dictionary with the distance, the angle, both centres, both radius pairs (rp, rs) and both images with the iris highlighted (pupil border in green, limbic border in red, centre marked with a cross). `main.py` calls it from the command line, prints the results and saves the figures.
 
 ```
 $ python main.py MMU-Iris-Database/1/left/aeval1.bmp MMU-Iris-Database/1/left/aeval2.bmp
