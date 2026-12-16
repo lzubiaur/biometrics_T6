@@ -21,7 +21,7 @@ Functions in `iris.py`:
 | 1 | `find_iris(img)` | centre `(cx, cy)`, pupil radius `rp` (min), iris radius `rs` (max) |
 | 2 | `unwrap_iris(img, cx, cy, rp, rs)` | unwrapped N×M iris image + valid-pixel mask |
 | 3 | `iris_code(unwrapped, valid)` | 2N×M binary code (K1 real, K2 imaginary) + mask |
-| 4 | `compare_codes(code1, mask1, code2, mask2)` | distance (0 to 1) and rotation angle (degrees) |
+| 4 | `compare_codes(code1, mask1, code2, mask2)` | distance (0 to 1) and rotation angle (degrees) of image 2 relative to image 1, positive = counter-clockwise |
 | 5 | `compare_iris(path1, path2)` | everything above for two images, plus the highlighted images |
 
 ## Dataset

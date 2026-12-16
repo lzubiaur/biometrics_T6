@@ -161,7 +161,12 @@ def compare_codes(code1, mask1, code2, mask2, max_shift=MAX_SHIFT):
     We divide it by the number of bits compared (valid in both codes): the
     normalised Hamming distance, 0 = identical, ~0.5 = unrelated.
 
-    Returns (distance, angle in degrees)."""
+    Returns (distance, angle in degrees).
+    The angle is the rotation of image 2 relative to image 1, positive =
+    counter-clockwise on screen (the same convention as cv2.getRotationMatrix2D).
+    The angle alpha of unwrap_iris grows counter-clockwise on screen, so a
+    rotation of image 2 by +k columns moves its code by +k columns; the best
+    shift c is the correction that moves it back (c = -k), so the rotation is -c."""
     best_hd, best_c = 1.0, 0
     for c in range(-max_shift, max_shift + 1):
         c2 = np.roll(code2, c, axis=1)
@@ -173,7 +178,7 @@ def compare_codes(code1, mask1, code2, mask2, max_shift=MAX_SHIFT):
         hd = np.count_nonzero((code1 != c2) & both) / n
         if hd < best_hd:
             best_hd, best_c = hd, c
-    return best_hd, best_c * 360.0 / code1.shape[1]
+    return best_hd, -best_c * 360.0 / code1.shape[1]
 
 
 # ---------------------------------------------------------------- step 5
