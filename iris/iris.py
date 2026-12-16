@@ -31,14 +31,22 @@ def load_gray(path):
 
 # ---------------------------------------------------------------- step 1
 def pupil_mask(r):
-    """Pupil mask: disc of radius r = +1, rest of the square = -1.
+    """Pupil mask in a square of half size 1.5r:
+        disc d <= r          = +1  (pupil)
+        ring r < d <= 1.5r   = -1  (what surrounds the pupil: the iris)
+        corners d > 1.5r     =  0  (ignored: they often reach the sclera or eyelids)
 
     Each zone is divided by its number of pixels, so the response is
-    mean(inside) - mean(outside) and different radii can be compared."""
+    mean(disc) - mean(ring) and different radii can be compared."""
     h = int(1.5 * r)                                  # half size of the square
     y, x = np.mgrid[-h:h + 1, -h:h + 1]
-    inside = x ** 2 + y ** 2 <= r ** 2
-    return np.where(inside, 1.0 / inside.sum(), -1.0 / (~inside).sum()).astype(np.float32)
+    d2 = x ** 2 + y ** 2
+    inside = d2 <= r ** 2
+    ring = (d2 > r ** 2) & (d2 <= h ** 2)
+    mask = np.zeros(d2.shape, np.float32)
+    mask[inside] = 1.0 / inside.sum()
+    mask[ring] = -1.0 / ring.sum()
+    return mask
 
 
 def find_iris(img):
@@ -52,9 +60,15 @@ def find_iris(img):
 
     # Pupil: convolve with the mask of every radius; the minimum gives centre and radius
     # (dark disc surrounded by brighter pixels).
+    # The search uses the logarithm of the grey levels, so the response measures the
+    # contrast RATIO between disc and ring, not the difference. In these images the
+    # iris/sclera step (~75 -> ~150) is larger than the pupil/iris step (~15 -> ~75),
+    # so on plain grey levels the whole iris wins; as a ratio the pupil (x5) beats
+    # the iris (x2).
+    log_img = np.log1p(smooth)
     best_val, cx, cy, rp = np.inf, 0, 0, 0
     for r in PUPIL_RADII:
-        resp = cv2.filter2D(smooth, -1, pupil_mask(r))   # mask is symmetric: conv = corr
+        resp = cv2.filter2D(log_img, -1, pupil_mask(r))  # mask is symmetric: conv = corr
         b = int(1.5 * r)
         inner = resp[b:H - b, b:W - b]                   # only where the mask fits in the image
         y, x = np.unravel_index(np.argmin(inner), inner.shape)

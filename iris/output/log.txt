@@ -1,27 +1,26 @@
 === Same eye (person 1, left eye, images 1 and 2) ===
-Matplotlib is building the font cache; this may take a moment.
-Distance          : 0.3464
-Rotation angle    : +1.4 degrees
-Centre 1, Centre 2: (139, 101), (150, 101)
-Radius 1 (min,max): (40, 78)
-Radius 2 (min,max): (40, 61)
+Distance          : 0.1397
+Rotation angle    : -1.4 degrees
+Centre 1, Centre 2: (155, 119), (167, 121)
+Radius 1 (min,max): (23, 55)
+Radius 2 (min,max): (24, 56)
 Images saved in   : output/same_eye/
 
 === Different persons (person 1 left eye vs person 6 left eye) ===
-Distance          : 0.4100
-Rotation angle    : -26.7 degrees
-Centre 1, Centre 2: (139, 101), (142, 105)
-Radius 1 (min,max): (40, 78)
-Radius 2 (min,max): (40, 66)
+Distance          : 0.4072
+Rotation angle    : +1.4 degrees
+Centre 1, Centre 2: (155, 119), (154, 113)
+Radius 1 (min,max): (23, 55)
+Radius 2 (min,max): (25, 51)
 Images saved in   : output/different/
 
 === Evaluation on the whole database ===
 450 images, 90 eyes
-Genuine  pairs:   900  mean 0.288  std 0.114
-Impostor pairs:  4005  mean 0.428  std 0.035
-Decidability d' = 1.67
-EER = 22.02 %  at threshold 0.406
-  threshold 0.30: FAR  0.42 %   FRR 47.00 %
-  threshold 0.35: FAR  3.35 %   FRR 35.89 %
-  threshold 0.40: FAR 18.65 %   FRR 24.33 %
+Genuine  pairs:   900  mean 0.205  std 0.072
+Impostor pairs:  4005  mean 0.417  std 0.022
+Decidability d' = 3.97
+EER = 4.34 %  at threshold 0.376
+  threshold 0.30: FAR  0.00 %   FRR 11.00 %
+  threshold 0.35: FAR  0.57 %   FRR  6.22 %
+  threshold 0.40: FAR 20.37 %   FRR  2.67 %
 Results saved in output/
