@@ -1,3 +1,11 @@
+=== Same image (person 1, left eye, image 1 against itself) ===
+Distance          : 0.0000
+Rotation angle    : +0.0 degrees
+Centre 1, Centre 2: (155, 119), (155, 119)
+Radius 1 (min,max): (23, 55)
+Radius 2 (min,max): (23, 55)
+Images saved in   : output/same_image/
+
 === Same eye (person 1, left eye, images 1 and 2) ===
 Distance          : 0.1397
 Rotation angle    : +1.4 degrees
@@ -5,6 +13,14 @@ Centre 1, Centre 2: (155, 119), (167, 121)
 Radius 1 (min,max): (23, 55)
 Radius 2 (min,max): (24, 56)
 Images saved in   : output/same_eye/
+
+=== Same person, other eye (person 1 left eye vs person 1 right eye) ===
+Distance          : 0.4372
+Rotation angle    : +14.1 degrees
+Centre 1, Centre 2: (155, 119), (185, 129)
+Radius 1 (min,max): (23, 55)
+Radius 2 (min,max): (23, 49)
+Images saved in   : output/other_eye/
 
 === Different persons (person 1 left eye vs person 6 left eye) ===
 Distance          : 0.4072
