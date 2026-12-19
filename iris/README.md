@@ -37,8 +37,9 @@ chmod +x run.sh
 ./run.sh                          # or: ./run.sh /path/to/MMU-Iris-Database
 ```
 
-This creates the conda environment the first time, compares a same-eye pair and a
-different-person pair, then evaluates the whole database (about a minute).
+This creates the conda environment the first time, compares four example pairs
+(same image, same eye, same person's other eye, different persons), then evaluates
+the whole database (about a minute).
 All results go to `output/`.
 
 ## Manual usage
